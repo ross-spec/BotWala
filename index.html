@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotWala — WhatsApp Chatbot Builder for Indian Businesses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --wa:#25D366;--wa-dark:#128C7E;--wa-light:#dcfce7;
+  --bg:#fafaf8;--surface:#ffffff;--surface2:#f5f5f2;--surface3:#eeede8;
+  --border:#e8e7e2;--border2:#d4d3cc;
+  --ink:#141410;--ink2:#3d3d38;--ink3:#6b6b64;--ink4:#9b9b92;
+  --accent:#ff5c00;--accent-light:#fff3ee;--accent-border:#ffd0b8;
+  --blue:#2563eb;--blue-light:#eff6ff;
+  --radius:10px;--radius-lg:16px;--radius-xl:24px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04);
+  --shadow-lg:0 4px 24px rgba(0,0,0,0.08),0 1px 4px rgba(0,0,0,0.04);
+}
+
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;}
+
+/* ── SCREENS ── */
+.screen{display:none;}
+.screen.active{display:flex;}
+#landing{flex-direction:column;}
+#app-screen{flex-direction:column;height:100vh;overflow:hidden;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(250,250,248,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 32px;gap:0;}
+.nav-logo{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;}
+.nav-logo .wa-dot{width:28px;height:28px;background:var(--wa);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;}
+.nav-links{display:flex;gap:28px;margin-left:40px;}
+.nav-links a{font-size:13px;font-weight:500;color:var(--ink3);text-decoration:none;transition:color .15s;}
+.nav-links a:hover{color:var(--ink);}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.btn-sm{padding:8px 18px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit;border:none;}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--ink2);}
+.btn-outline:hover{border-color:var(--ink3);color:var(--ink);}
+.btn-wa{background:var(--wa);color:#fff;display:flex;align-items:center;gap:6px;}
+.btn-wa:hover{background:var(--wa-dark);transform:translateY(-1px);}
+.btn-wa i{font-size:15px;}
+.btn-accent{background:var(--accent);color:#fff;}
+.btn-accent:hover{background:#e04e00;transform:translateY(-1px);}
+
+/* ── HERO ── */
+.hero{min-height:100vh;padding:120px 32px 80px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,#dcfce7 0%,transparent 65%);pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:var(--wa-light);border:1px solid #bbf7d0;border-radius:40px;font-size:12px;font-weight:600;color:var(--wa-dark);margin-bottom:24px;}
+.hero-badge i{font-size:14px;color:var(--wa);}
+h1.hero-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(36px,5.5vw,68px);font-weight:800;line-height:1.05;letter-spacing:-2px;color:var(--ink);max-width:820px;margin-bottom:20px;}
+h1.hero-title em{font-family:'Instrument Serif',serif;font-style:italic;color:var(--wa-dark);}
+.hero-sub{font-size:17px;color:var(--ink3);line-height:1.75;max-width:540px;margin-bottom:40px;}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:56px;}
+.btn-lg{padding:15px 36px;border-radius:var(--radius-lg);font-size:15px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:8px;}
+.btn-lg-wa{background:var(--wa);color:#fff;}
+.btn-lg-wa:hover{background:var(--wa-dark);transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,211,102,0.3);}
+.btn-lg-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--border2);}
+.btn-lg-ghost:hover{border-color:var(--border2);background:var(--surface2);}
+.hero-stats{display:flex;gap:48px;flex-wrap:wrap;justify-content:center;margin-bottom:64px;}
+.stat{text-align:center;}
+.stat-num{font-size:28px;font-weight:800;color:var(--ink);line-height:1;}
+.stat-num span{color:var(--wa-dark);}
+.stat-lbl{font-size:12px;color:var(--ink4);margin-top:4px;}
+
+/* ── PHONE MOCKUP ── */
+.phone-wrap{position:relative;display:inline-block;}
+.phone{width:280px;background:#e5ddd5;border-radius:36px;border:8px solid var(--ink);box-shadow:0 32px 80px rgba(0,0,0,0.22),0 0 0 1px rgba(255,255,255,0.15);overflow:hidden;}
+.phone-header{background:var(--wa-dark);padding:10px 14px;display:flex;align-items:center;gap:10px;}
+.phone-avatar{width:36px;height:36px;background:var(--wa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0;}
+.phone-info p:first-child{font-size:13px;font-weight:700;color:#fff;}
+.phone-info p:last-child{font-size:10px;color:#b2dfdb;}
+.chat-body{padding:10px;display:flex;flex-direction:column;gap:6px;min-height:320px;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300000008'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.msg{max-width:80%;padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.5;}
+.msg-in{background:#fff;align-self:flex-start;border-top-left-radius:2px;color:#333;}
+.msg-out{background:#dcf8c6;align-self:flex-end;border-top-right-radius:2px;color:#333;}
+.msg-time{font-size:9px;color:#999;text-align:right;margin-top:2px;}
+.msg-btn{background:#fff;border:1px solid #25D36644;border-radius:20px;padding:6px 12px;font-size:11px;color:var(--wa-dark);font-weight:600;text-align:center;margin-top:2px;cursor:pointer;}
+
+/* ── SECTIONS ── */
+section{padding:80px 32px;max-width:1100px;margin:0 auto;}
+.sec-badge{display:inline-block;padding:4px 12px;background:var(--accent-light);border-radius:4px;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.sec-title{font-size:clamp(26px,3.5vw,42px);font-weight:800;line-height:1.1;letter-spacing:-1px;color:var(--ink);margin-bottom:14px;}
+.sec-sub{font-size:16px;color:var(--ink3);line-height:1.7;max-width:540px;}
+
+/* ── HOW IT WORKS ── */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:48px;}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 24px;position:relative;box-shadow:var(--shadow);}
+.step-num{width:36px;height:36px;border-radius:10px;background:var(--wa-light);border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--wa-dark);margin-bottom:16px;}
+.step-title{font-size:15px;font-weight:700;margin-bottom:6px;}
+.step-desc{font-size:13px;color:var(--ink3);line-height:1.6;}
+.step-icon{font-size:22px;color:var(--wa);margin-bottom:10px;}
+
+/* ── USE CASES ── */
+.use-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:40px;}
+.use-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 16px;text-align:center;cursor:pointer;transition:all .2s;}
+.use-card:hover{border-color:#bbf7d0;background:var(--wa-light);transform:translateY(-2px);box-shadow:var(--shadow);}
+.use-card i{font-size:26px;color:var(--wa-dark);margin-bottom:8px;display:block;}
+.use-card .uc-name{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:4px;}
+.use-card .uc-eg{font-size:11px;color:var(--ink4);}
+
+/* ── FEATURES ── */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:48px;}
+.feat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;display:flex;gap:16px;box-shadow:var(--shadow);}
+.feat-ic{width:44px;height:44px;border-radius:12px;background:var(--wa-light);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--wa-dark);flex-shrink:0;}
+.feat-body .ft{font-size:14px;font-weight:700;margin-bottom:4px;}
+.feat-body .fd{font-size:13px;color:var(--ink3);line-height:1.6;}
+
+/* ── PRICING ── */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:48px;}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:28px 24px;box-shadow:var(--shadow);position:relative;}
+.price-card.popular{border:2px solid var(--wa);background:linear-gradient(135deg,#f0fdf4,#fff);}
+.pop-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--wa);color:#fff;font-size:11px;font-weight:700;padding:3px 14px;border-radius:20px;white-space:nowrap;}
+.pc-name{font-size:13px;font-weight:700;color:var(--ink3);margin-bottom:8px;}
+.pc-price{font-size:36px;font-weight:800;color:var(--ink);line-height:1;margin-bottom:2px;}
+.pc-price sup{font-size:16px;vertical-align:top;margin-top:6px;display:inline-block;}
+.pc-period{font-size:12px;color:var(--ink4);margin-bottom:20px;}
+.pc-features{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:24px;}
+.pc-features li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);}
+.pc-features li i{font-size:14px;color:var(--wa);flex-shrink:0;}
+.pc-features li.off{color:var(--ink4);}
+.pc-features li.off i{color:var(--ink4);}
+.pc-btn{width:100%;padding:12px;border-radius:var(--radius);font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.pc-btn-wa{background:var(--wa);color:#fff;}
+.pc-btn-wa:hover{background:var(--wa-dark);}
+.pc-btn-out{background:transparent;border:1px solid var(--border2);color:var(--ink2);}
+.pc-btn-out:hover{border-color:var(--wa);color:var(--wa-dark);}
+
+/* ── BUILDER APP ── */
+.app-topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.app-logo{font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px;}
+.app-logo .aw{width:26px;height:26px;background:var(--wa);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;}
+.topbar-sep{width:1px;height:22px;background:var(--border);}
+.proj-title{font-size:13px;color:var(--ink3);padding:4px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent;}
+.proj-title:hover{border-color:var(--border);background:var(--surface2);}
+.topbar-r{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.tbtn{height:34px;padding:0 14px;border-radius:var(--radius);font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;display:flex;align-items:center;gap:5px;transition:all .15s;}
+.tbtn i{font-size:14px;}
+.tbtn-ghost{background:transparent;border:1px solid var(--border);color:var(--ink3);}
+.tbtn-ghost:hover{border-color:var(--border2);color:var(--ink);}
+.tbtn-wa{background:var(--wa);color:#fff;}
+.tbtn-wa:hover{background:var(--wa-dark);}
+.tbtn-test{background:var(--blue-light);color:var(--blue);border:1px solid #bfdbfe;}
+.tbtn-test:hover{background:#dbeafe;}
+
+.app-body{flex:1;display:grid;grid-template-columns:260px 1fr 320px;overflow:hidden;}
+
+/* LEFT PANEL */
+.app-left{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
+.panel-hd{padding:14px 14px 8px;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--ink4);text-transform:uppercase;}
+.node-list{padding:0 8px 12px;display:flex;flex-direction:column;gap:4px;}
+.node-item{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);cursor:grab;transition:all .15s;color:var(--ink2);font-size:13px;font-weight:500;}
+.node-item:hover{border-color:var(--border2);background:var(--surface2);transform:translateX(2px);}
+.node-item i{font-size:16px;width:20px;flex-shrink:0;}
+.ni-wa i{color:var(--wa-dark);}
+.ni-btn i{color:#7c3aed;}
+.ni-cond i{color:var(--accent);}
+.ni-ai i{color:var(--blue);}
+.ni-delay i{color:#ea580c;}
+.ni-end i{color:#dc2626;}
+.node-tag{margin-left:auto;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700;}
+.tag-free{background:var(--wa-light);color:var(--wa-dark);}
+.tag-pro{background:#ede9fe;color:#7c3aed;}
+.tag-ai{background:var(--blue-light);color:var(--blue);}
+
+.template-list{padding:0 8px 12px;display:flex;flex-direction:column;gap:4px;}
+.tmpl{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:var(--radius);border:1px solid var(--border);cursor:pointer;transition:all .15s;font-size:12px;color:var(--ink2);}
+.tmpl:hover{border-color:#bbf7d0;background:var(--wa-light);}
+.tmpl i{font-size:15px;color:var(--wa-dark);}
+.tmpl span{font-weight:600;}
+
+/* CANVAS */
+.canvas-area{background:var(--surface2);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.canvas-grid{position:absolute;inset:0;background-image:radial-gradient(circle,var(--border2) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;}
+.flow-canvas{position:relative;width:700px;height:520px;}
+
+/* NODES */
+.flow-node{position:absolute;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--radius-lg);box-shadow:var(--shadow);cursor:pointer;user-select:none;transition:box-shadow .15s;}
+.flow-node:hover,.flow-node.selected{border-color:var(--wa);box-shadow:0 0 0 3px rgba(37,211,102,0.12),var(--shadow-lg);}
+.fn-head{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.fn-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.fn-label{font-size:12px;font-weight:700;color:var(--ink);}
+.fn-type{font-size:10px;color:var(--ink4);margin-top:1px;}
+.fn-body{padding:10px 14px;}
+.fn-preview{font-size:11px;color:var(--ink3);line-height:1.5;max-width:200px;}
+.fn-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--surface);position:absolute;}
+.fn-dot-out{background:var(--wa);right:-5px;top:50%;}
+.fn-dot-in{background:var(--border2);left:-5px;top:50%;}
+.fn-connector{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+
+/* SVG CONNECTIONS */
+.connections{position:absolute;inset:0;pointer-events:none;}
+
+/* RIGHT PANEL - PROPERTIES */
+.app-right{background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
+.rp-sec{padding:16px 16px;}
+.rp-sec+.rp-sec{border-top:1px solid var(--border);}
+.rp-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--ink4);text-transform:uppercase;margin-bottom:12px;}
+.rp-field{margin-bottom:12px;}
+.rp-field label{display:block;font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:5px;}
+.rp-field textarea,.rp-field input,.rp-field select{width:100%;padding:9px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:inherit;color:var(--ink);outline:none;resize:vertical;transition:border-color .15s;}
+.rp-field textarea:focus,.rp-field input:focus,.rp-field select:focus{border-color:rgba(37,211,102,0.5);}
+.rp-field textarea{min-height:70px;}
+.rp-btns{display:flex;flex-direction:column;gap:6px;}
+.rp-btn{padding:10px;border-radius:var(--radius);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;border:none;}
+.rp-wa{background:var(--wa);color:#fff;}
+.rp-wa:hover{background:var(--wa-dark);}
+.rp-outline{background:transparent;border:1px solid var(--border);color:var(--ink2);}
+.rp-outline:hover{border-color:var(--border2);}
+.rp-accent{background:var(--accent);color:#fff;}
+.rp-accent:hover{background:#e04e00;}
+
+/* WA PREVIEW */
+.wa-preview-wrap{background:#e5ddd5;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);}
+.wa-prev-hd{background:var(--wa-dark);padding:9px 12px;display:flex;align-items:center;gap:8px;}
+.wa-prev-av{width:30px;height:30px;background:var(--wa);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;}
+.wa-prev-info p:first-child{font-size:11px;font-weight:700;color:#fff;}
+.wa-prev-info p:last-child{font-size:9px;color:#b2dfdb;}
+.wa-prev-body{padding:10px;display:flex;flex-direction:column;gap:5px;min-height:160px;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%2300000005'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.pv-msg{background:#fff;border-radius:8px;border-top-left-radius:2px;padding:6px 9px;font-size:11px;line-height:1.5;max-width:82%;color:#333;align-self:flex-start;}
+.pv-time{font-size:8px;color:#999;text-align:right;margin-top:2px;}
+.pv-btn{background:#fff;border:1px solid #25D36644;border-radius:16px;padding:5px 10px;font-size:10px;color:var(--wa-dark);font-weight:600;text-align:center;margin-top:2px;display:inline-block;}
+
+/* ANALYTICS CARDS */
+.analytics-bar{background:var(--surface);border-top:1px solid var(--border);padding:10px 16px;display:flex;gap:24px;flex-shrink:0;}
+.an-stat{text-align:center;}
+.an-num{font-size:18px;font-weight:800;color:var(--ink);}
+.an-lbl{font-size:10px;color:var(--ink4);}
+
+/* MODALS */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-bg.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius-xl);padding:32px;width:100%;max-width:480px;box-shadow:0 24px 64px rgba(0,0,0,0.14);}
+.modal h3{font-size:20px;font-weight:800;margin-bottom:6px;}
+.modal p{font-size:13px;color:var(--ink3);margin-bottom:24px;line-height:1.6;}
+.modal-field{margin-bottom:14px;}
+.modal-field label{display:block;font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:5px;}
+.modal-field input,.modal-field select{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:inherit;color:var(--ink);outline:none;background:var(--surface2);}
+.modal-field input:focus,.modal-field select:focus{border-color:rgba(37,211,102,0.5);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;}
+.mbtn{padding:10px 20px;border-radius:var(--radius);font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.mbtn-wa{background:var(--wa);color:#fff;}
+.mbtn-wa:hover{background:var(--wa-dark);}
+.mbtn-cancel{background:var(--surface2);color:var(--ink3);border:1px solid var(--border);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--radius);font-size:13px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-lg);transform:translateY(60px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast i{color:var(--wa);font-size:15px;}
+
+/* FOOTER */
+footer{background:var(--ink);color:#fff;padding:60px 32px 32px;}
+.footer-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:40px;max-width:1100px;margin:0 auto 48px;}
+.footer-brand p{font-size:13px;color:#9ca3af;line-height:1.7;margin-top:10px;max-width:220px;}
+.footer-col h4{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#9ca3af;margin-bottom:14px;}
+.footer-col a{display:block;font-size:13px;color:#d1d5db;text-decoration:none;margin-bottom:8px;transition:color .15s;}
+.footer-col a:hover{color:#fff;}
+.footer-bottom{border-top:1px solid #374151;padding-top:24px;text-align:center;font-size:12px;color:#6b7280;max-width:1100px;margin:0 auto;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.fade-up{animation:fadeUp .5s ease both;}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing" class="screen active">
+<nav>
+  <div class="nav-logo"><div class="wa-dot"><i class="ti ti-brand-whatsapp"></i></div> BotWala</div>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-sm btn-outline" onclick="openSignup()">Sign in</button>
+    <button class="btn-sm btn-wa" onclick="openSignup()"><i class="ti ti-brand-whatsapp"></i> Start free</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-badge fade-up"><i class="ti ti-brand-whatsapp"></i> India's #1 WhatsApp Bot Builder</div>
+  <h1 class="hero-title fade-up" style="animation-delay:.05s">Build your WhatsApp<br>bot in <em>10 minutes.</em><br>No coding needed.</h1>
+  <p class="hero-sub fade-up" style="animation-delay:.1s">Auto-reply customers, take orders, send OTPs, and grow your business — all on WhatsApp. Built for Indian kiranas, salons, restaurants, and shops.</p>
+  <div class="hero-cta fade-up" style="animation-delay:.15s">
+    <button class="btn-lg btn-lg-wa" onclick="openSignup()"><i class="ti ti-brand-whatsapp" style="font-size:18px;"></i> Start building free</button>
+    <button class="btn-lg btn-lg-ghost" onclick="goToApp()"><i class="ti ti-eye" style="font-size:16px;"></i> See live demo</button>
+  </div>
+  <div class="hero-stats fade-up" style="animation-delay:.2s">
+    <div class="stat"><div class="stat-num">2,400<span>+</span></div><div class="stat-lbl">Businesses using BotWala</div></div>
+    <div class="stat"><div class="stat-num">14<span>M+</span></div><div class="stat-lbl">Messages handled</div></div>
+    <div class="stat"><div class="stat-num">99<span>%</span></div><div class="stat-lbl">Uptime SLA</div></div>
+    <div class="stat"><div class="stat-num">₹199</div><div class="stat-lbl">Starting price/month</div></div>
+  </div>
+  <div class="phone-wrap fade-up" style="animation-delay:.25s;">
+    <div class="phone">
+      <div class="phone-header">
+        <div class="phone-avatar"><i class="ti ti-building-store"></i></div>
+        <div class="phone-info"><p>Sharma Kirana Store</p><p>Online · Bot active</p></div>
+      </div>
+      <div class="chat-body" id="demo-chat">
+        <div class="msg msg-in">Namaste! 🙏 Welcome to <b>Sharma Kirana</b>. How can I help you today?<div class="msg-time">10:01 AM</div></div>
+        <div class="msg-btn" onclick="demoReply('order')">🛒 Place an order</div>
+        <div class="msg-btn" onclick="demoReply('timing')">🕐 Store timings</div>
+        <div class="msg-btn" onclick="demoReply('contact')">📞 Call us</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="text-align:center;">
+  <div class="sec-badge">How it works</div>
+  <h2 class="sec-title">3 steps to your first bot</h2>
+  <p class="sec-sub" style="margin:0 auto 0;">No coding, no APIs, no confusion. Just drag, type, and go live.</p>
+  <div class="steps">
+    <div class="step-card"><div class="step-num">1</div><i class="ti ti-device-mobile step-icon"></i><div class="step-title">Connect your WhatsApp number</div><div class="step-desc">Scan a QR code or link your WhatsApp Business API number in under 2 minutes.</div></div>
+    <div class="step-card"><div class="step-num">2</div><i class="ti ti-layout-kanban step-icon"></i><div class="step-title">Build your bot with drag & drop</div><div class="step-desc">Add messages, buttons, conditions, AI replies, and delays — no code needed.</div></div>
+    <div class="step-card"><div class="step-num">3</div><i class="ti ti-send step-icon"></i><div class="step-title">Go live & watch it work</div><div class="step-desc">Publish in one click. Your bot starts replying 24/7 while you focus on your business.</div></div>
+    <div class="step-card"><div class="step-num">4</div><i class="ti ti-chart-bar step-icon"></i><div class="step-title">Track with live analytics</div><div class="step-desc">See messages, replies, drop-off rates, and customer flows in your dashboard.</div></div>
+  </div>
+</section>
+
+<section style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:60px 32px;max-width:100%;text-align:center;">
+  <div style="max-width:1100px;margin:0 auto;">
+  <div class="sec-badge">Built for every Indian business</div>
+  <h2 class="sec-title">Pick your business type</h2>
+  <div class="use-grid">
+    <div class="use-card"><i class="ti ti-building-store"></i><div class="uc-name">Kirana / Grocery</div><div class="uc-eg">Order taking, delivery updates</div></div>
+    <div class="use-card"><i class="ti ti-tools-kitchen-2"></i><div class="uc-name">Restaurant / Cloud Kitchen</div><div class="uc-eg">Menu, order, table booking</div></div>
+    <div class="use-card"><i class="ti ti-scissors"></i><div class="uc-name">Salon / Parlour</div><div class="uc-eg">Appointments, reminders</div></div>
+    <div class="use-card"><i class="ti ti-stethoscope"></i><div class="uc-name">Clinic / Doctor</div><div class="uc-eg">Appointment booking, reports</div></div>
+    <div class="use-card"><i class="ti ti-school"></i><div class="uc-name">Coaching / Tuition</div><div class="uc-eg">Fee reminders, schedules</div></div>
+    <div class="use-card"><i class="ti ti-shirt"></i><div class="uc-name">Clothing / Fashion</div><div class="uc-eg">Catalogue, size guide, orders</div></div>
+    <div class="use-card"><i class="ti ti-car"></i><div class="uc-name">Auto / Garage</div><div class="uc-eg">Service booking, status updates</div></div>
+    <div class="use-card"><i class="ti ti-home"></i><div class="uc-name">Real Estate</div><div class="uc-eg">Property queries, site visits</div></div>
+  </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="sec-badge">Features</div>
+  <h2 class="sec-title">Everything you need,<br>nothing you don't</h2>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-ic"><i class="ti ti-drag-drop"></i></div><div class="feat-body"><div class="ft">Visual drag & drop builder</div><div class="fd">Build bot flows like building blocks. No code, no confusion.</div></div></div>
+    <div class="feat"><div class="feat-ic"><i class="ti ti-robot"></i></div><div class="feat-body"><div class="ft">AI-powered replies (GPT)</div><div class="fd">Let AI answer complex questions your bot doesn't know yet.</div></div></div>
+    <div class="feat"><div class="feat-ic"><i class="ti ti-git-branch"></i></div><div class="feat-body"><div class="ft">Conditional logic</div><div class="fd">Send different messages based on customer replies and data.</div></div></div>
+    <div class="feat"><div class="feat-ic"><i class="ti ti-clock-bolt"></i></div><div class="feat-body"><div class="ft">Scheduled broadcasts</div><div class="fd">Send offers and updates to thousands of customers at once.</div></div></div>
+    <div class="feat"><div class="feat-ic"><i class="ti ti-table"></i></div><div class="feat-body"><div class="ft">Google Sheets integration</div><div class="fd">Save orders and leads directly to your spreadsheet.</div></div></div>
+    <div class="feat"><div class="feat-ic"><i class="ti ti-cash"></i></div><div class="feat-body"><div class="ft">Razorpay payment collection</div><div class="fd">Accept payments inside WhatsApp — no separate app needed.</div></div></div>
+    <div class="feat"><div class="feat-ic"><i class="ti ti-language"></i></div><div class="feat-body"><div class="ft">Hindi + English support</div><div class="fd">Build bots in Hindi, Hinglish, or English — your choice.</div></div></div>
+    <div class="feat"><div class="feat-ic"><i class="ti ti-chart-bar"></i></div><div class="feat-body"><div class="ft">Live analytics dashboard</div><div class="fd">Track messages, conversions, and drop-offs in real time.</div></div></div>
+    <div class="feat"><div class="feat-ic"><i class="ti ti-users"></i></div><div class="feat-body"><div class="ft">Team inbox & handoff</div><div class="fd">Hand complex queries to a human agent with one click.</div></div></div>
+  </div>
+</section>
+
+<section id="pricing" style="text-align:center;">
+  <div class="sec-badge">Pricing</div>
+  <h2 class="sec-title">Simple, honest pricing</h2>
+  <p class="sec-sub" style="margin:0 auto 0;">Start free. Upgrade when you grow. Cancel anytime.</p>
+  <div class="price-grid">
+    <div class="price-card">
+      <div class="pc-name">Starter</div>
+      <div class="pc-price"><sup>₹</sup>0</div>
+      <div class="pc-period">free forever</div>
+      <ul class="pc-features">
+        <li><i class="ti ti-check"></i> 1 WhatsApp number</li>
+        <li><i class="ti ti-check"></i> 500 messages/month</li>
+        <li><i class="ti ti-check"></i> 5 bot flows</li>
+        <li><i class="ti ti-check"></i> Basic templates</li>
+        <li class="off"><i class="ti ti-x"></i> AI replies</li>
+        <li class="off"><i class="ti ti-x"></i> Broadcasts</li>
+      </ul>
+      <button class="pc-btn pc-btn-out" onclick="openSignup()">Get started free</button>
+    </div>
+    <div class="price-card popular">
+      <div class="pop-badge">Most popular</div>
+      <div class="pc-name">Business</div>
+      <div class="pc-price"><sup>₹</sup>499</div>
+      <div class="pc-period">per month · billed monthly</div>
+      <ul class="pc-features">
+        <li><i class="ti ti-check"></i> 3 WhatsApp numbers</li>
+        <li><i class="ti ti-check"></i> 10,000 messages/month</li>
+        <li><i class="ti ti-check"></i> Unlimited bot flows</li>
+        <li><i class="ti ti-check"></i> AI-powered replies</li>
+        <li><i class="ti ti-check"></i> Broadcasts (5,000 contacts)</li>
+        <li><i class="ti ti-check"></i> Google Sheets sync</li>
+      </ul>
+      <button class="pc-btn pc-btn-wa" onclick="openSignup()">Start 14-day free trial</button>
+    </div>
+    <div class="price-card">
+      <div class="pc-name">Growth</div>
+      <div class="pc-price"><sup>₹</sup>1,499</div>
+      <div class="pc-period">per month · billed monthly</div>
+      <ul class="pc-features">
+        <li><i class="ti ti-check"></i> 10 WhatsApp numbers</li>
+        <li><i class="ti ti-check"></i> Unlimited messages</li>
+        <li><i class="ti ti-check"></i> Razorpay payments</li>
+        <li><i class="ti ti-check"></i> Team inbox (5 agents)</li>
+        <li><i class="ti ti-check"></i> Priority support</li>
+        <li><i class="ti ti-check"></i> Custom branding</li>
+      </ul>
+      <button class="pc-btn pc-btn-out" onclick="openSignup()">Get Growth</button>
+    </div>
+    <div class="price-card">
+      <div class="pc-name">Agency</div>
+      <div class="pc-price"><sup>₹</sup>4,999</div>
+      <div class="pc-period">per month · white-label</div>
+      <ul class="pc-features">
+        <li><i class="ti ti-check"></i> Unlimited numbers</li>
+        <li><i class="ti ti-check"></i> White-label dashboard</li>
+        <li><i class="ti ti-check"></i> Resell to your clients</li>
+        <li><i class="ti ti-check"></i> API access</li>
+        <li><i class="ti ti-check"></i> Dedicated account manager</li>
+        <li><i class="ti ti-check"></i> Custom integrations</li>
+      </ul>
+      <button class="pc-btn pc-btn-out" onclick="showToast('Our team will contact you!')">Contact sales</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div style="font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;"><div style="width:28px;height:28px;background:var(--wa);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;"><i class="ti ti-brand-whatsapp"></i></div> BotWala</div>
+      <p>India's simplest WhatsApp chatbot builder for small businesses.</p>
+    </div>
+    <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Pricing</a><a href="#">Templates</a><a href="#">Integrations</a></div>
+    <div class="footer-col"><h4>Industries</h4><a href="#">Restaurant</a><a href="#">Salon</a><a href="#">Retail</a><a href="#">Healthcare</a></div>
+    <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Support</a><a href="#">Privacy</a></div>
+  </div>
+  <div class="footer-bottom">© 2026 BotWala. Made with ❤️ in India · support@botwala.in</div>
+</footer>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-bg" id="signup-modal">
+  <div class="modal">
+    <h3>Create your free account</h3>
+    <p>Start building your WhatsApp bot in 10 minutes. No credit card required.</p>
+    <div class="modal-field"><label>Business name</label><input type="text" placeholder="Sharma Kirana Store" id="biz-name"></div>
+    <div class="modal-field"><label>Your WhatsApp number</label><input type="tel" placeholder="+91 98765 43210" id="wa-num"></div>
+    <div class="modal-field"><label>Email address</label><input type="email" placeholder="owner@yourbusiness.com"></div>
+    <div class="modal-field"><label>Business type</label>
+      <select>
+        <option>Kirana / Grocery</option><option>Restaurant / Cloud Kitchen</option><option>Salon / Parlour</option><option>Clinic / Doctor</option><option>Coaching / Tuition</option><option>Clothing / Fashion</option><option>Other</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('signup-modal')">Cancel</button>
+      <button class="mbtn mbtn-wa" onclick="doSignup()"><i class="ti ti-brand-whatsapp" style="font-size:14px;vertical-align:-1px;"></i> Create free account</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="app-screen" class="screen">
+  <div class="app-topbar">
+    <div class="app-logo"><div class="aw"><i class="ti ti-brand-whatsapp"></i></div> BotWala</div>
+    <div class="topbar-sep"></div>
+    <div class="proj-title" id="bot-name" onclick="renameBotFlow()">Sharma Kirana — Welcome Bot</div>
+    <div class="topbar-r">
+      <button class="tbtn tbtn-ghost" onclick="showToast('Template library opening...')"><i class="ti ti-layout-grid"></i> Templates</button>
+      <button class="tbtn tbtn-ghost" onclick="showToast('Analytics dashboard ready!')"><i class="ti ti-chart-bar"></i> Analytics</button>
+      <button class="tbtn tbtn-test" onclick="testBot()"><i class="ti ti-player-play"></i> Test bot</button>
+      <button class="tbtn tbtn-wa" onclick="publishBot()"><i class="ti ti-send"></i> Publish live</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- LEFT -->
+    <div class="app-left">
+      <div class="panel-hd">Drag to add</div>
+      <div class="node-list">
+        <div class="node-item ni-wa" draggable="true" ondragstart="drag(event,'message')"><i class="ti ti-message"></i> Send message <span class="node-tag tag-free">Free</span></div>
+        <div class="node-item ni-btn" draggable="true" ondragstart="drag(event,'buttons')"><i class="ti ti-layout-columns"></i> Quick buttons <span class="node-tag tag-free">Free</span></div>
+        <div class="node-item ni-cond" draggable="true" ondragstart="drag(event,'condition')"><i class="ti ti-git-branch"></i> Condition / If <span class="node-tag tag-free">Free</span></div>
+        <div class="node-item ni-ai" draggable="true" ondragstart="drag(event,'ai')"><i class="ti ti-robot"></i> AI reply <span class="node-tag tag-ai">AI</span></div>
+        <div class="node-item ni-delay" draggable="true" ondragstart="drag(event,'delay')"><i class="ti ti-clock"></i> Delay / Wait <span class="node-tag tag-pro">Pro</span></div>
+        <div class="node-item" draggable="true" ondragstart="drag(event,'collect')"><i class="ti ti-forms" style="color:#0f766e;"></i> Collect input <span class="node-tag tag-free">Free</span></div>
+        <div class="node-item" draggable="true" ondragstart="drag(event,'payment')"><i class="ti ti-cash" style="color:#16a34a;"></i> Payment link <span class="node-tag tag-pro">Pro</span></div>
+        <div class="node-item ni-end" draggable="true" ondragstart="drag(event,'end')"><i class="ti ti-flag"></i> End flow <span class="node-tag tag-free">Free</span></div>
+      </div>
+      <div class="panel-hd" style="margin-top:4px;">Quick templates</div>
+      <div class="template-list">
+        <div class="tmpl" onclick="loadTemplate('welcome')"><i class="ti ti-hand-stop"></i><span>Welcome message</span></div>
+        <div class="tmpl" onclick="loadTemplate('order')"><i class="ti ti-shopping-cart"></i><span>Order taking</span></div>
+        <div class="tmpl" onclick="loadTemplate('appt')"><i class="ti ti-calendar"></i><span>Appointment booking</span></div>
+        <div class="tmpl" onclick="loadTemplate('faq')"><i class="ti ti-help-circle"></i><span>FAQ / Menu</span></div>
+        <div class="tmpl" onclick="loadTemplate('otp')"><i class="ti ti-lock"></i><span>OTP verification</span></div>
+        <div class="tmpl" onclick="loadTemplate('broadcast')"><i class="ti ti-speakerphone"></i><span>Broadcast offer</span></div>
+      </div>
+    </div>
+
+    <!-- CANVAS -->
+    <div class="canvas-area" id="canvas-drop" ondragover="allowDrop(event)" ondrop="dropNode(event)">
+      <div class="canvas-grid"></div>
+      <div class="flow-canvas" id="flow-canvas">
+        <svg class="connections" id="connections"></svg>
+        <!-- nodes injected here -->
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="app-right" id="right-panel">
+      <div class="rp-sec">
+        <div class="rp-title">Selected node</div>
+        <div id="node-props">
+          <p style="font-size:12px;color:var(--ink4);line-height:1.6;">Click any node on the canvas to edit it, or drag a block from the left panel to add it.</p>
+        </div>
+      </div>
+      <div class="rp-sec">
+        <div class="rp-title">WhatsApp preview</div>
+        <div class="wa-preview-wrap">
+          <div class="wa-prev-hd">
+            <div class="wa-prev-av"><i class="ti ti-building-store"></i></div>
+            <div class="wa-prev-info"><p id="prev-biz-name">Your Business</p><p>Bot active · online</p></div>
+          </div>
+          <div class="wa-prev-body" id="wa-preview">
+            <div class="pv-msg">Namaste! 🙏 Welcome to our store. How can I help you today?<div class="pv-time">Just now</div></div>
+            <div class="pv-btn">🛒 Place order</div>
+            <div class="pv-btn">🕐 Timings</div>
+            <div class="pv-btn">📞 Contact us</div>
+          </div>
+        </div>
+      </div>
+      <div class="rp-sec">
+        <div class="rp-title">Bot settings</div>
+        <div class="rp-field"><label>Bot name shown to customers</label><input type="text" placeholder="Sharma Kirana Bot" id="bot-display-name"></div>
+        <div class="rp-field"><label>Default language</label>
+          <select><option>English</option><option>Hindi</option><option>Hinglish</option><option>Tamil</option><option>Marathi</option></select>
+        </div>
+        <div class="rp-field"><label>Fallback message (when bot doesn't understand)</label><textarea placeholder="Sorry, I didn't understand. Please type 'Hi' to start again or call us at 98765-43210"></textarea></div>
+        <div class="rp-btns">
+          <button class="rp-btn rp-wa" onclick="publishBot()"><i class="ti ti-send"></i> Publish bot live</button>
+          <button class="rp-btn rp-outline" onclick="showToast('Settings saved!')"><i class="ti ti-device-floppy"></i> Save settings</button>
+        </div>
+      </div>
+      <div class="analytics-bar" style="flex-direction:column;gap:12px;">
+        <div class="rp-title" style="margin-bottom:0;">Live stats</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center;"><div class="an-num" style="font-size:20px;">1,284</div><div class="an-lbl">Messages today</div></div>
+          <div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center;"><div class="an-num" style="font-size:20px;color:var(--wa-dark);">94%</div><div class="an-lbl">Response rate</div></div>
+          <div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center;"><div class="an-num" style="font-size:20px;">238</div><div class="an-lbl">Unique customers</div></div>
+          <div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center;"><div class="an-num" style="font-size:20px;color:var(--accent);">₹42k</div><div class="an-lbl">Revenue via bot</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toast-msg"></span></div>
+
+<script>
+/* ── NAVIGATION ── */
+function openSignup(){ document.getElementById('signup-modal').classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function doSignup(){
+  const biz=document.getElementById('biz-name').value||'Your Business';
+  closeModal('signup-modal');
+  document.getElementById('prev-biz-name').textContent=biz+' Bot';
+  document.getElementById('bot-name').textContent=biz+' — Welcome Bot';
+  goToApp();
+}
+function goToApp(){
+  document.getElementById('landing').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+  initCanvas();
+}
+function showToast(msg,dur=2600){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* ── DEMO CHAT ── */
+function demoReply(type){
+  const chat=document.getElementById('demo-chat');
+  const replies={
+    order:'🛒 Please send us your order list and we\'ll prepare it right away! Delivery in 30 mins.\n\nMinimum order ₹200.',
+    timing:'🕐 We\'re open *Mon–Sat 8AM–9PM* and *Sunday 8AM–2PM*.\n\nWe deliver within 3km radius!',
+    contact:'📞 Call us: *98765-43210*\n📍 Shop No. 12, Lajpat Nagar\n\nWe\'ll be happy to help!'
+  };
+  const out=document.createElement('div'); out.className='msg msg-out'; out.textContent=type==='order'?'I want to place an order':type==='timing'?'What are your store timings?':'I want to contact you'; out.innerHTML+=`<div class="msg-time">Now</div>`; chat.appendChild(out);
+  setTimeout(()=>{
+    const bot=document.createElement('div'); bot.className='msg msg-in'; bot.innerHTML=replies[type].replace(/\*(.*?)\*/g,'<b>$1</b>')+`<div class="msg-time">Now</div>`; chat.appendChild(bot);
+    chat.scrollTop=chat.scrollHeight;
+  },600);
+}
+
+/* ── DRAG NODES ── */
+let dragType=null, nodeCount=0, selectedNode=null;
+const nodePositions={};
+let isDragging=false,startX,startY,nodeStart;
+
+const nodeConfig={
+  message:{label:'Send message',icon:'ti-message',color:'#22c55e',bg:'#f0fdf4',preview:'Hi! Welcome to our store. How can I help you?'},
+  buttons:{label:'Quick buttons',icon:'ti-layout-columns',color:'#7c3aed',bg:'#faf5ff',preview:'Please choose an option:'},
+  condition:{label:'Condition',icon:'ti-git-branch',color:'#f97316',bg:'#fff7ed',preview:'If reply contains "order"...'},
+  ai:{label:'AI reply',icon:'ti-robot',color:'#2563eb',bg:'#eff6ff',preview:'AI will answer automatically'},
+  delay:{label:'Delay',icon:'ti-clock',color:'#ea580c',bg:'#fff7ed',preview:'Wait 5 seconds...'},
+  collect:{label:'Collect input',icon:'ti-forms',color:'#0f766e',bg:'#f0fdfa',preview:'Ask: "What is your name?"'},
+  payment:{label:'Payment link',icon:'ti-cash',color:'#16a34a',bg:'#f0fdf4',preview:'Pay ₹299 via Razorpay'},
+  end:{label:'End flow',icon:'ti-flag',color:'#dc2626',bg:'#fef2f2',preview:'Flow complete. Thank you!'}
+};
+
+function drag(e,type){ dragType=type; e.dataTransfer.setData('text',type); }
+function allowDrop(e){ e.preventDefault(); }
+function dropNode(e){
+  e.preventDefault();
+  const canvas=document.getElementById('flow-canvas');
+  const rect=canvas.getBoundingClientRect();
+  const x=e.clientX-rect.left-90;
+  const y=e.clientY-rect.top-40;
+  addNode(dragType||e.dataTransfer.getData('text'),x,y);
+}
+
+function addNode(type,x,y){
+  const id='node-'+(++nodeCount);
+  const cfg=nodeConfig[type]||nodeConfig.message;
+  const node=document.createElement('div');
+  node.className='flow-node'; node.id=id;
+  node.style.cssText=`left:${Math.max(0,x)}px;top:${Math.max(0,y)}px;width:220px;`;
+  node.innerHTML=`
+    <div class="fn-dot fn-dot-in" style="transform:translateY(-50%);"></div>
+    <div class="fn-head">
+      <div class="fn-icon" style="background:${cfg.bg};"><i class="ti ${cfg.icon}" style="color:${cfg.color};"></i></div>
+      <div><div class="fn-label">${cfg.label}</div><div class="fn-type">${type}</div></div>
+    </div>
+    <div class="fn-body"><div class="fn-preview">${cfg.preview}</div></div>
+    <div class="fn-dot fn-dot-out" style="transform:translateY(-50%);"></div>`;
+  node.onclick=()=>selectNode(id,type,cfg);
+  makeDraggable(node);
+  document.getElementById('flow-canvas').appendChild(node);
+  nodePositions[id]={x,y,type};
+  selectNode(id,type,cfg);
+  showToast(cfg.label+' node added!');
+}
+
+function makeDraggable(el){
+  let sx,sy,ox,oy;
+  el.addEventListener('mousedown',e=>{
+    if(e.target.classList.contains('fn-dot')) return;
+    ox=el.offsetLeft; oy=el.offsetTop;
+    sx=e.clientX; sy=e.clientY;
+    isDragging=true;
+    const mv=me=>{ el.style.left=(ox+me.clientX-sx)+'px'; el.style.top=(oy+me.clientY-sy)+'px'; };
+    const up=()=>{ isDragging=false; document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up); };
+    document.addEventListener('mousemove',mv);
+    document.addEventListener('mouseup',up);
+    e.stopPropagation();
+  });
+}
+
+function selectNode(id,type,cfg){
+  document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('selected'));
+  document.getElementById(id)?.classList.add('selected');
+  selectedNode=id;
+  const props=document.getElementById('node-props');
+  const previews={
+    message:`<div class="rp-field"><label>Message text</label><textarea oninput="updatePreview(this.value)" placeholder="Type your message here... Use {name} for customer name">${cfg.preview}</textarea></div><div class="rp-field"><label>Add emoji</label><input type="text" placeholder="Paste emoji here: 🙏 🛒 ✅"></div>`,
+    buttons:`<div class="rp-field"><label>Message above buttons</label><textarea placeholder="Choose an option:">${cfg.preview}</textarea></div><div class="rp-field"><label>Button 1 text</label><input type="text" placeholder="🛒 Place Order" value="🛒 Place Order"></div><div class="rp-field"><label>Button 2 text</label><input type="text" placeholder="📞 Call Us" value="📞 Call Us"></div><div class="rp-field"><label>Button 3 text</label><input type="text" placeholder="🕐 Timings" value="🕐 Timings"></div>`,
+    condition:`<div class="rp-field"><label>If customer replies contains...</label><input type="text" placeholder="order" value="order"></div><div class="rp-field"><label>Condition type</label><select><option>Contains text</option><option>Exact match</option><option>Starts with</option><option>Is a number</option></select></div>`,
+    ai:`<div class="rp-field"><label>Business context for AI</label><textarea placeholder="We are a kirana store in Delhi. We sell groceries, vegetables, and daily essentials. Delivery is free above ₹200."></textarea></div><div class="rp-field"><label>AI model</label><select><option>GPT-4o mini (fast)</option><option>GPT-4o (smarter)</option></select></div>`,
+    delay:`<div class="rp-field"><label>Wait duration</label><input type="number" value="5" min="1"></div><div class="rp-field"><label>Unit</label><select><option>Seconds</option><option>Minutes</option><option>Hours</option></select></div>`,
+    collect:`<div class="rp-field"><label>Question to ask</label><input type="text" placeholder="What is your name?" value="What is your name?"></div><div class="rp-field"><label>Save response as variable</label><input type="text" placeholder="{customer_name}" value="{customer_name}"></div>`,
+    payment:`<div class="rp-field"><label>Amount (₹)</label><input type="number" placeholder="299" value="299"></div><div class="rp-field"><label>Payment description</label><input type="text" placeholder="Order payment" value="Order payment"></div><div class="rp-field"><label>Razorpay Key ID</label><input type="text" placeholder="rzp_live_..."></div>`,
+    end:`<div class="rp-field"><label>Closing message</label><textarea>Thank you! 🙏 We'll get back to you shortly. Have a great day!</textarea></div>`
+  };
+  props.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+    <div style="width:32px;height:32px;border-radius:8px;background:${cfg.bg};display:flex;align-items:center;justify-content:center;"><i class="ti ${cfg.icon}" style="color:${cfg.color};font-size:15px;"></i></div>
+    <div><div style="font-size:13px;font-weight:700;">${cfg.label}</div><div style="font-size:10px;color:var(--ink4);">${type} node</div></div>
+    <button style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--ink4);font-size:15px;" onclick="deleteNode('${id}')"><i class="ti ti-trash"></i></button>
+  </div>${previews[type]||previews.message}
+  <div class="rp-field"><label>Connect to next...</label><select><option>Add connection manually</option><option>Auto-connect to next node</option></select></div>`;
+}
+
+function deleteNode(id){
+  document.getElementById(id)?.remove();
+  if(selectedNode===id){ selectedNode=null; document.getElementById('node-props').innerHTML='<p style="font-size:12px;color:var(--ink4);">Node deleted. Click another to edit.</p>'; }
+  showToast('Node deleted');
+}
+
+function updatePreview(val){
+  const pv=document.getElementById('wa-preview');
+  if(pv) pv.children[0].childNodes[0].textContent=val;
+}
+
+function initCanvas(){
+  // Preload welcome flow
+  setTimeout(()=>{
+    addNode('message',40,40);
+    addNode('buttons',40,180);
+    addNode('condition',40,340);
+    document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('selected'));
+    selectedNode=null;
+    document.getElementById('node-props').innerHTML='<p style="font-size:12px;color:var(--ink4);line-height:1.6;">Your welcome bot flow is ready! Click any node to edit it, or drag more blocks from the left panel.</p>';
+  },100);
+}
+
+function loadTemplate(t){
+  document.querySelectorAll('.flow-node').forEach(n=>n.remove());
+  nodeCount=0;
+  const flows={
+    welcome:()=>{ addNode('message',40,30); addNode('buttons',40,170); addNode('end',40,330); },
+    order:()=>{ addNode('message',40,30); addNode('collect',40,170); addNode('collect',40,310); addNode('payment',40,450); addNode('end',40,590); },
+    appt:()=>{ addNode('message',40,30); addNode('collect',40,170); addNode('collect',40,310); addNode('delay',40,450); addNode('message',40,590); addNode('end',40,720); },
+    faq:()=>{ addNode('message',40,30); addNode('buttons',40,170); addNode('condition',40,330); addNode('ai',40,470); addNode('end',40,610); },
+    otp:()=>{ addNode('collect',40,30); addNode('condition',40,170); addNode('message',40,330); addNode('end',40,470); },
+    broadcast:()=>{ addNode('message',40,30); addNode('buttons',40,170); addNode('end',40,310); }
+  };
+  (flows[t]||flows.welcome)();
+  document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('selected'));
+  selectedNode=null;
+  document.getElementById('node-props').innerHTML='<p style="font-size:12px;color:var(--ink4);line-height:1.6;">Template loaded! Click any node to customise it for your business.</p>';
+  showToast('Template loaded!');
+}
+
+function testBot(){
+  showToast('Opening test chat... Check the preview panel!');
+  const pv=document.getElementById('wa-preview');
+  pv.innerHTML=`<div class="pv-msg">Namaste! 🙏 Testing your bot now...<div class="pv-time">Now</div></div><div class="pv-btn">🛒 Place order</div><div class="pv-btn">📞 Contact us</div><div class="pv-btn">🕐 Timings</div>`;
+}
+
+function publishBot(){
+  showToast('🚀 Bot published! Your customers can now message you on WhatsApp.');
+}
+
+function renameBotFlow(){
+  const n=prompt('Flow name:',document.getElementById('bot-name').textContent);
+  if(n) document.getElementById('bot-name').textContent=n;
+}
+</script>
+</body>
+</html>

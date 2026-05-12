@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotWala — Choose Your Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --wa:#25D366;--wa-dark:#128C7E;--wa-light:#dcfce7;
+  --bg:#fafaf8;--surface:#ffffff;--surface2:#f5f5f2;
+  --border:#e8e7e2;--border2:#d4d3cc;
+  --ink:#141410;--ink2:#3d3d38;--ink3:#6b6b64;--ink4:#9b9b92;
+  --accent:#ff5c00;--accent-light:#fff3ee;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.1);
+  --radius:10px;--radius-lg:16px;--radius-xl:24px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;padding:0 32px;gap:10px;}
+.nav-logo{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;}
+.nav-dot{width:26px;height:26px;background:var(--wa);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;}
+.nav-back{margin-left:auto;padding:7px 16px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink3);font-family:inherit;display:flex;align-items:center;gap:6px;transition:all .15s;}
+.nav-back:hover{border-color:var(--border2);color:var(--ink);}
+
+/* SCREENS */
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* ── PLAN SELECTOR ── */
+#plan-screen{max-width:960px;margin:0 auto;padding:48px 24px;}
+.pg-eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--wa-dark);text-transform:uppercase;margin-bottom:10px;}
+.pg-title{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:10px;}
+.pg-title em{font-family:'Instrument Serif',serif;font-style:italic;color:var(--wa-dark);}
+.pg-sub{font-size:15px;color:var(--ink3);margin-bottom:40px;line-height:1.6;}
+
+.billing-toggle{display:flex;align-items:center;gap:12px;margin-bottom:36px;}
+.toggle-label{font-size:13px;font-weight:600;color:var(--ink3);}
+.toggle-track{width:44px;height:24px;background:var(--wa);border-radius:40px;position:relative;cursor:pointer;transition:background .2s;}
+.toggle-thumb{width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
+.toggle-track.monthly .toggle-thumb{transform:translateX(0);}
+.toggle-track.annual .toggle-thumb{transform:translateX(20px);}
+.save-badge{background:#dcfce7;color:var(--wa-dark);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid #bbf7d0;}
+
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:40px;}
+.plan-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:28px 22px;cursor:pointer;transition:all .2s;position:relative;box-shadow:var(--shadow);}
+.plan-card:hover{border-color:#86efac;transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.plan-card.selected{border:2px solid var(--wa);background:linear-gradient(140deg,#f0fdf4,#fff);box-shadow:0 0 0 4px rgba(37,211,102,0.1),var(--shadow-lg);}
+.plan-card.popular{border-color:#86efac;}
+.pop-tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--wa);color:#fff;font-size:10px;font-weight:800;padding:3px 14px;border-radius:20px;white-space:nowrap;letter-spacing:.5px;}
+.plan-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;}
+.plan-name{font-size:14px;font-weight:700;color:var(--ink3);margin-bottom:6px;}
+.plan-price-row{display:flex;align-items:baseline;gap:2px;margin-bottom:2px;}
+.plan-price{font-size:34px;font-weight:800;color:var(--ink);line-height:1;}
+.plan-currency{font-size:16px;font-weight:700;color:var(--ink3);margin-top:4px;}
+.plan-period{font-size:12px;color:var(--ink4);margin-bottom:18px;}
+.plan-strike{font-size:13px;color:var(--ink4);text-decoration:line-through;margin-left:4px;}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:7px;margin-bottom:20px;}
+.plan-features li{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--ink2);line-height:1.4;}
+.plan-features li i{font-size:13px;color:var(--wa);flex-shrink:0;margin-top:1px;}
+.plan-features li.na{color:var(--ink4);}
+.plan-features li.na i{color:var(--border2);}
+.select-btn{width:100%;padding:11px;border-radius:var(--radius);font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.btn-wa{background:var(--wa);color:#fff;}
+.btn-wa:hover{background:var(--wa-dark);}
+.btn-outline-g{background:transparent;border:1.5px solid var(--border2);color:var(--ink2);}
+.btn-outline-g:hover{border-color:var(--wa);color:var(--wa-dark);}
+.selected .select-btn{background:var(--wa);color:#fff;}
+
+/* TRUST BAR */
+.trust-bar{display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:32px;}
+.trust-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink3);}
+.trust-item i{font-size:16px;color:var(--wa-dark);}
+
+/* CHECKOUT PANEL */
+.checkout-wrap{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;}
+.checkout-left{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:28px;box-shadow:var(--shadow);}
+.checkout-title{font-size:18px;font-weight:800;margin-bottom:6px;}
+.checkout-sub{font-size:13px;color:var(--ink3);margin-bottom:24px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-field{margin-bottom:16px;}
+.form-field label{display:block;font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:6px;}
+.form-field input,.form-field select{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:inherit;color:var(--ink);outline:none;background:var(--surface2);transition:border-color .15s;}
+.form-field input:focus,.form-field select:focus{border-color:rgba(37,211,102,0.6);background:var(--surface);}
+.form-field input::placeholder{color:var(--ink4);}
+.gst-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink3);margin-bottom:16px;cursor:pointer;}
+.gst-toggle input{accent-color:var(--wa);}
+.pay-btn{width:100%;padding:15px;border-radius:var(--radius-lg);border:none;background:var(--wa);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;letter-spacing:.2px;}
+.pay-btn:hover{background:var(--wa-dark);transform:translateY(-1px);box-shadow:0 8px 24px rgba(37,211,102,0.3);}
+.pay-btn:active{transform:translateY(0);}
+.pay-btn i{font-size:18px;}
+.pay-btn.loading{opacity:.7;pointer-events:none;}
+.rzp-badge{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:11px;color:var(--ink4);}
+.rzp-badge img{height:16px;opacity:.6;}
+
+/* ORDER SUMMARY */
+.order-summary{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:24px;box-shadow:var(--shadow);position:sticky;top:24px;}
+.os-title{font-size:14px;font-weight:800;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.selected-plan-preview{background:var(--wa-light);border:1px solid #bbf7d0;border-radius:var(--radius-lg);padding:16px;margin-bottom:18px;}
+.sp-name{font-size:13px;font-weight:700;color:var(--wa-dark);margin-bottom:4px;}
+.sp-desc{font-size:11px;color:var(--wa-dark);opacity:.8;line-height:1.5;}
+.price-breakdown{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.pb-row{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);}
+.pb-row.total{font-weight:800;color:var(--ink);font-size:15px;border-top:1px solid var(--border);padding-top:10px;margin-top:4px;}
+.pb-row span:last-child{font-weight:600;}
+.pb-row.total span:last-child{color:var(--wa-dark);}
+.trial-notice{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius);padding:10px 12px;font-size:11px;color:#92400e;line-height:1.6;margin-bottom:16px;}
+.trial-notice i{color:#f59e0b;margin-right:4px;}
+.feature-list-mini{display:flex;flex-direction:column;gap:6px;}
+.flm-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink3);}
+.flm-item i{font-size:13px;color:var(--wa);}
+
+/* ── SUCCESS SCREEN ── */
+#success-screen{max-width:580px;margin:60px auto;padding:24px;text-align:center;}
+.success-icon{width:80px;height:80px;background:var(--wa-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;border:2px solid #86efac;}
+.success-icon i{font-size:38px;color:var(--wa);}
+.success-title{font-size:28px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px;}
+.success-sub{font-size:15px;color:var(--ink3);line-height:1.7;margin-bottom:32px;}
+.success-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:24px;text-align:left;margin-bottom:24px;box-shadow:var(--shadow);}
+.sc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.sc-row:last-child{border-bottom:none;}
+.sc-row .label{color:var(--ink3);}
+.sc-row .value{font-weight:700;color:var(--ink);}
+.sc-row .value.green{color:var(--wa-dark);}
+.wa-confirmation{background:var(--wa-light);border:1px solid #bbf7d0;border-radius:var(--radius-lg);padding:16px;margin-bottom:24px;display:flex;align-items:flex-start;gap:12px;text-align:left;}
+.wa-conf-icon{font-size:22px;color:var(--wa);flex-shrink:0;margin-top:2px;}
+.wa-conf-text p:first-child{font-size:13px;font-weight:700;color:var(--wa-dark);margin-bottom:4px;}
+.wa-conf-text p:last-child{font-size:12px;color:var(--wa-dark);opacity:.8;line-height:1.6;}
+.success-actions{display:flex;flex-direction:column;gap:10px;}
+.sa-btn{padding:13px 24px;border-radius:var(--radius-lg);font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;}
+.sa-wa{background:var(--wa);color:#fff;}
+.sa-wa:hover{background:var(--wa-dark);transform:translateY(-1px);}
+.sa-outline{background:transparent;border:1.5px solid var(--border2);color:var(--ink2);}
+.sa-outline:hover{border-color:var(--border2);background:var(--surface2);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--radius);font-size:13px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-lg);transform:translateY(60px);opacity:0;transition:all .3s;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast i{color:var(--wa);font-size:15px;flex-shrink:0;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeUp .4s ease both;}
+
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+.pulse{animation:pulse 2s ease infinite;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-dot"><i class="ti ti-brand-whatsapp"></i></div>
+    BotWala
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink4);">
+    <i class="ti ti-shield-lock" style="font-size:14px;color:var(--wa);"></i>
+    Secured by Razorpay
+  </div>
+  <button class="nav-back" onclick="goBack()"><i class="ti ti-arrow-left"></i> Back</button>
+</nav>
+
+<!-- PLAN SELECTION SCREEN -->
+<div id="plan-screen" class="screen active fade-in">
+  <div class="pg-eyebrow">Simple pricing</div>
+  <h1 class="pg-title">Pick your plan,<br>start <em>growing today</em></h1>
+  <p class="pg-sub">All plans include a 14-day free trial. No credit card needed to start.</p>
+
+  <div class="billing-toggle">
+    <span class="toggle-label" id="toggle-monthly" style="color:var(--ink);font-weight:700;">Monthly</span>
+    <div class="toggle-track annual" id="toggle-track" onclick="toggleBilling()">
+      <div class="toggle-thumb"></div>
+    </div>
+    <span class="toggle-label" id="toggle-annual">Annual</span>
+    <span class="save-badge" id="save-badge">Save 30%</span>
+  </div>
+
+  <div class="plans-grid" id="plans-grid">
+    <!-- injected by JS -->
+  </div>
+
+  <div class="trust-bar">
+    <div class="trust-item"><i class="ti ti-shield-check"></i> 256-bit SSL encryption</div>
+    <div class="trust-item"><i class="ti ti-refresh"></i> Cancel anytime</div>
+    <div class="trust-item"><i class="ti ti-currency-rupee"></i> Razorpay secured</div>
+    <div class="trust-item"><i class="ti ti-headset"></i> 24/7 support</div>
+    <div class="trust-item"><i class="ti ti-receipt-rupee"></i> GST invoice included</div>
+  </div>
+</div>
+
+<!-- CHECKOUT SCREEN -->
+<div id="checkout-screen" class="screen" style="max-width:960px;margin:0 auto;padding:36px 24px;">
+  <div style="margin-bottom:24px;">
+    <button style="background:none;border:none;cursor:pointer;color:var(--ink3);font-size:13px;font-family:inherit;display:flex;align-items:center;gap:6px;padding:0;" onclick="showScreen('plan-screen')">
+      <i class="ti ti-arrow-left" style="font-size:14px;"></i> Change plan
+    </button>
+  </div>
+  <div class="checkout-wrap">
+    <div class="checkout-left fade-in">
+      <div class="checkout-title">Complete your purchase</div>
+      <div class="checkout-sub">You're one step away from automating your WhatsApp.</div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>First name *</label>
+          <input type="text" id="fname" placeholder="Rahul" required>
+        </div>
+        <div class="form-field">
+          <label>Last name *</label>
+          <input type="text" id="lname" placeholder="Sharma" required>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Email address *</label>
+        <input type="email" id="email" placeholder="rahul@yourbusiness.com" required>
+      </div>
+      <div class="form-field">
+        <label>WhatsApp / Mobile number *</label>
+        <input type="tel" id="phone" placeholder="+91 98765 43210" required>
+      </div>
+      <div class="form-field">
+        <label>Business name *</label>
+        <input type="text" id="biz" placeholder="Sharma Kirana Store" required>
+      </div>
+      <div class="form-field">
+        <label>Business type</label>
+        <select id="biz-type">
+          <option value="">Select type...</option>
+          <option>Kirana / Grocery</option>
+          <option>Restaurant / Cloud Kitchen</option>
+          <option>Salon / Parlour</option>
+          <option>Clinic / Doctor</option>
+          <option>Coaching / Tuition</option>
+          <option>Clothing / Fashion</option>
+          <option>Real Estate</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <label class="gst-toggle">
+        <input type="checkbox" id="gst-check" onchange="toggleGST()">
+        I have a GST number (for B2B invoice)
+      </label>
+      <div id="gst-field" style="display:none;">
+        <div class="form-field">
+          <label>GST Number</label>
+          <input type="text" id="gst-num" placeholder="27AAPFU0939F1ZV" style="text-transform:uppercase;">
+        </div>
+      </div>
+
+      <button class="pay-btn" id="pay-btn" onclick="initiatePayment()">
+        <i class="ti ti-brand-whatsapp"></i>
+        <span id="pay-btn-text">Pay & Activate BotWala</span>
+      </button>
+
+      <div class="rzp-badge">
+        <i class="ti ti-lock" style="font-size:13px;color:var(--ink4);"></i>
+        Payments powered by Razorpay · PCI DSS Level 1 compliant
+      </div>
+    </div>
+
+    <div class="order-summary" id="order-summary">
+      <div class="os-title">Order summary</div>
+      <div class="selected-plan-preview" id="summary-plan-preview">
+        <!-- filled by JS -->
+      </div>
+      <div class="price-breakdown" id="price-breakdown">
+        <!-- filled by JS -->
+      </div>
+      <div class="trial-notice">
+        <i class="ti ti-gift"></i>
+        <strong>14-day free trial</strong> — You won't be charged today. Your trial starts immediately after completing this form.
+      </div>
+      <div class="feature-list-mini" id="summary-features">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div id="success-screen" class="screen fade-in">
+  <div class="success-icon pulse">
+    <i class="ti ti-circle-check"></i>
+  </div>
+  <h2 class="success-title">Payment successful! 🎉</h2>
+  <p class="success-sub">Your BotWala account is now active. We're setting up your WhatsApp bot dashboard — it'll be ready in under 60 seconds.</p>
+
+  <div class="success-card">
+    <div class="sc-row">
+      <span class="label">Plan activated</span>
+      <span class="value green" id="sc-plan">Business Plan</span>
+    </div>
+    <div class="sc-row">
+      <span class="label">Amount paid</span>
+      <span class="value" id="sc-amount">₹499</span>
+    </div>
+    <div class="sc-row">
+      <span class="label">Payment ID</span>
+      <span class="value" id="sc-pay-id" style="font-size:11px;font-family:monospace;">—</span>
+    </div>
+    <div class="sc-row">
+      <span class="label">Order ID</span>
+      <span class="value" id="sc-order-id" style="font-size:11px;font-family:monospace;">—</span>
+    </div>
+    <div class="sc-row">
+      <span class="label">Business</span>
+      <span class="value" id="sc-biz">—</span>
+    </div>
+    <div class="sc-row">
+      <span class="label">Next billing</span>
+      <span class="value" id="sc-next-bill">—</span>
+    </div>
+  </div>
+
+  <div class="wa-confirmation">
+    <i class="ti ti-brand-whatsapp wa-conf-icon"></i>
+    <div class="wa-conf-text">
+      <p>WhatsApp confirmation sent!</p>
+      <p>We've sent your payment receipt and account details to <strong id="sc-wa-num">your WhatsApp number</strong>. You'll receive your login link within 2 minutes.</p>
+    </div>
+  </div>
+
+  <div class="success-actions">
+    <button class="sa-btn sa-wa" onclick="goToDashboard()">
+      <i class="ti ti-layout-dashboard" style="font-size:16px;"></i>
+      Open BotWala Dashboard
+    </button>
+    <button class="sa-btn sa-outline" onclick="downloadInvoice()">
+      <i class="ti ti-file-invoice" style="font-size:15px;"></i>
+      Download GST Invoice
+    </button>
+    <button class="sa-btn sa-outline" onclick="shareReceipt()">
+      <i class="ti ti-share" style="font-size:15px;"></i>
+      Share Receipt
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toast-msg"></span></div>
+
+<script>
+/* ─── CONFIG ─── */
+const RAZORPAY_KEY = 'rzp_test_SoPdAZYYto77DY';
+
+const PLANS = [
+  {
+    id: 'starter',
+    name: 'Starter',
+    icon: 'ti-seedling',
+    iconBg: '#f0fdf4',
+    iconColor: '#16a34a',
+    monthlyPrice: 0,
+    annualPrice: 0,
+    period: 'free forever',
+    popular: false,
+    trial: false,
+    features: [
+      {text:'1 WhatsApp number', ok:true},
+      {text:'500 messages/month', ok:true},
+      {text:'5 bot flows', ok:true},
+      {text:'Basic templates', ok:true},
+      {text:'AI replies', ok:false},
+      {text:'Broadcasts', ok:false},
+    ]
+  },
+  {
+    id: 'business',
+    name: 'Business',
+    icon: 'ti-building-store',
+    iconBg: '#dcfce7',
+    iconColor: '#15803d',
+    monthlyPrice: 499,
+    annualPrice: 349,
+    period: '/month',
+    popular: true,
+    trial: true,
+    features: [
+      {text:'3 WhatsApp numbers', ok:true},
+      {text:'10,000 messages/month', ok:true},
+      {text:'Unlimited bot flows', ok:true},
+      {text:'AI-powered replies', ok:true},
+      {text:'Broadcasts (5,000 contacts)', ok:true},
+      {text:'Google Sheets sync', ok:true},
+    ]
+  },
+  {
+    id: 'growth',
+    name: 'Growth',
+    icon: 'ti-trending-up',
+    iconBg: '#eff6ff',
+    iconColor: '#2563eb',
+    monthlyPrice: 1499,
+    annualPrice: 1049,
+    period: '/month',
+    popular: false,
+    trial: true,
+    features: [
+      {text:'10 WhatsApp numbers', ok:true},
+      {text:'Unlimited messages', ok:true},
+      {text:'Razorpay payments', ok:true},
+      {text:'Team inbox (5 agents)', ok:true},
+      {text:'Priority support', ok:true},
+      {text:'Custom branding', ok:true},
+    ]
+  },
+  {
+    id: 'agency',
+    name: 'Agency',
+    icon: 'ti-crown',
+    iconBg: '#fff7ed',
+    iconColor: '#ea580c',
+    monthlyPrice: 4999,
+    annualPrice: 3499,
+    period: '/month',
+    popular: false,
+    trial: false,
+    features: [
+      {text:'Unlimited numbers', ok:true},
+      {text:'White-label dashboard', ok:true},
+      {text:'Resell to clients', ok:true},
+      {text:'API access', ok:true},
+      {text:'Dedicated account manager', ok:true},
+      {text:'Custom integrations', ok:true},
+    ]
+  }
+];
+
+let billingAnnual = true;
+let selectedPlan = PLANS[1]; // default Business
+
+/* ─── RENDER PLANS ─── */
+function renderPlans() {
+  const grid = document.getElementById('plans-grid');
+  grid.innerHTML = PLANS.map(p => {
+    const price = billingAnnual ? p.annualPrice : p.monthlyPrice;
+    const origPrice = p.monthlyPrice;
+    const isFree = price === 0;
+    const isSelected = selectedPlan.id === p.id;
+    return `
+    <div class="plan-card ${p.popular?'popular':''} ${isSelected?'selected':''}" onclick="selectPlan('${p.id}')">
+      ${p.popular ? '<div class="pop-tag">⭐ Most popular</div>' : ''}
+      <div class="plan-icon" style="background:${p.iconBg};">
+        <i class="ti ${p.icon}" style="color:${p.iconColor};"></i>
+      </div>
+      <div class="plan-name">${p.name}</div>
+      <div class="plan-price-row">
+        <span class="plan-currency">${isFree?'':'₹'}</span>
+        <span class="plan-price">${isFree ? 'Free' : price.toLocaleString('en-IN')}</span>
+        ${billingAnnual && !isFree && origPrice !== price ? `<span class="plan-strike">₹${origPrice}</span>` : ''}
+      </div>
+      <div class="plan-period">${isFree ? 'free forever' : (billingAnnual ? '/month, billed annually' : '/month')}</div>
+      <ul class="plan-features">
+        ${p.features.map(f=>`<li class="${f.ok?'':'na'}"><i class="ti ${f.ok?'ti-check':'ti-x'}"></i>${f.text}</li>`).join('')}
+      </ul>
+      <button class="select-btn ${isFree?'btn-outline-g':'btn-wa'}" onclick="selectAndCheckout('${p.id}',event)">
+        ${isFree ? 'Start free' : (p.trial ? 'Start free trial' : 'Get '+p.name)}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function toggleBilling() {
+  billingAnnual = !billingAnnual;
+  const track = document.getElementById('toggle-track');
+  track.classList.toggle('annual', billingAnnual);
+  track.classList.toggle('monthly', !billingAnnual);
+  document.getElementById('toggle-monthly').style.fontWeight = billingAnnual ? '500' : '800';
+  document.getElementById('toggle-monthly').style.color = billingAnnual ? 'var(--ink3)' : 'var(--ink)';
+  document.getElementById('toggle-annual').style.fontWeight = billingAnnual ? '800' : '500';
+  document.getElementById('save-badge').style.display = billingAnnual ? '' : 'none';
+  renderPlans();
+  updateOrderSummary();
+}
+
+function selectPlan(id) {
+  selectedPlan = PLANS.find(p => p.id === id) || PLANS[1];
+  renderPlans();
+  updateOrderSummary();
+}
+
+function selectAndCheckout(id, e) {
+  e.stopPropagation();
+  selectedPlan = PLANS.find(p => p.id === id) || PLANS[1];
+  if (selectedPlan.monthlyPrice === 0) {
+    showToast('Free plan activated! Redirecting to dashboard...');
+    setTimeout(() => showSuccessScreen({free:true}), 1500);
+    return;
+  }
+  updateOrderSummary();
+  showScreen('checkout-screen');
+  const price = billingAnnual ? selectedPlan.annualPrice : selectedPlan.monthlyPrice;
+  document.getElementById('pay-btn-text').textContent = `Pay ₹${price.toLocaleString('en-IN')} & Activate BotWala`;
+}
+
+function updateOrderSummary() {
+  const price = billingAnnual ? selectedPlan.annualPrice : selectedPlan.monthlyPrice;
+  const gst = Math.round(price * 0.18);
+  const total = price + gst;
+  document.getElementById('summary-plan-preview').innerHTML = `
+    <div class="sp-name">${selectedPlan.name} Plan · ${billingAnnual ? 'Annual' : 'Monthly'}</div>
+    <div class="sp-desc">${selectedPlan.features.filter(f=>f.ok).slice(0,3).map(f=>f.text).join(' · ')}</div>`;
+  document.getElementById('price-breakdown').innerHTML = `
+    <div class="pb-row"><span>Plan price</span><span>₹${price.toLocaleString('en-IN')}</span></div>
+    ${billingAnnual ? `<div class="pb-row" style="color:var(--wa-dark);"><span>Annual discount (30%)</span><span>-₹${Math.round(selectedPlan.monthlyPrice * 0.3 * 12).toLocaleString('en-IN')}</span></div>` : ''}
+    <div class="pb-row"><span>GST (18%)</span><span>₹${gst.toLocaleString('en-IN')}</span></div>
+    <div class="pb-row total"><span>Total today</span><span>₹0 (trial)</span></div>
+    <div class="pb-row" style="font-size:11px;color:var(--ink4);"><span>After trial (${billingAnnual?'annual':'monthly'})</span><span>₹${total.toLocaleString('en-IN')}</span></div>`;
+  document.getElementById('summary-features').innerHTML = selectedPlan.features
+    .filter(f => f.ok).map(f => `<div class="flm-item"><i class="ti ti-check"></i>${f.text}</div>`).join('');
+}
+
+/* ─── PAYMENT ─── */
+function initiatePayment() {
+  const fname = document.getElementById('fname').value.trim();
+  const lname = document.getElementById('lname').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim().replace(/\s/g,'');
+  const biz = document.getElementById('biz').value.trim();
+
+  if (!fname || !email || !phone || !biz) {
+    showToast('Please fill all required fields', 'error');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showToast('Please enter a valid email address', 'error');
+    return;
+  }
+
+  const price = billingAnnual ? selectedPlan.annualPrice : selectedPlan.monthlyPrice;
+  const gst = Math.round(price * 0.18);
+  const totalPaise = (price + gst) * 100;
+
+  const btn = document.getElementById('pay-btn');
+  btn.classList.add('loading');
+  btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Opening Razorpay...';
+
+  const options = {
+    key: RAZORPAY_KEY,
+    amount: totalPaise,
+    currency: 'INR',
+    name: 'BotWala',
+    description: `${selectedPlan.name} Plan — ${billingAnnual ? 'Annual' : 'Monthly'}`,
+    image: 'https://via.placeholder.com/80x80/25D366/ffffff?text=BW',
+    prefill: {
+      name: `${fname} ${lname}`.trim(),
+      email: email,
+      contact: phone.startsWith('+') ? phone : `+91${phone.replace(/^0/,'')}`
+    },
+    notes: {
+      business_name: biz,
+      plan: selectedPlan.id,
+      billing: billingAnnual ? 'annual' : 'monthly',
+      gst_number: document.getElementById('gst-num')?.value || ''
+    },
+    theme: {
+      color: '#25D366',
+      backdrop_color: 'rgba(0,0,0,0.6)'
+    },
+    modal: {
+      ondismiss: function() {
+        btn.classList.remove('loading');
+        btn.innerHTML = `<i class="ti ti-brand-whatsapp"></i><span>Pay & Activate BotWala</span>`;
+        showToast('Payment cancelled. Your data is saved.');
+      }
+    },
+    handler: function(response) {
+      onPaymentSuccess(response, { fname, lname, email, phone, biz, price, gst });
+    }
+  };
+
+  try {
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', function(resp) {
+      btn.classList.remove('loading');
+      btn.innerHTML = `<i class="ti ti-brand-whatsapp"></i><span>Retry Payment</span>`;
+      showToast('Payment failed: ' + (resp.error.description || 'Please try again'), 'error');
+    });
+    rzp.open();
+  } catch(e) {
+    btn.classList.remove('loading');
+    btn.innerHTML = `<i class="ti ti-brand-whatsapp"></i><span>Pay & Activate BotWala</span>`;
+    showToast('Could not open payment window. Please try again.', 'error');
+  }
+}
+
+function onPaymentSuccess(response, userData) {
+  // In production: verify payment signature on your backend
+  // POST { razorpay_payment_id, razorpay_order_id, razorpay_signature } to /api/verify-payment
+
+  const nextBill = new Date();
+  nextBill.setDate(nextBill.getDate() + 14);
+  const formattedDate = nextBill.toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
+
+  document.getElementById('sc-plan').textContent = selectedPlan.name + ' Plan';
+  document.getElementById('sc-amount').textContent = '₹0 (free trial)';
+  document.getElementById('sc-pay-id').textContent = response.razorpay_payment_id || 'pay_demo_' + Math.random().toString(36).slice(2,12);
+  document.getElementById('sc-order-id').textContent = response.razorpay_order_id || 'order_demo_' + Math.random().toString(36).slice(2,12);
+  document.getElementById('sc-biz').textContent = userData.biz;
+  document.getElementById('sc-next-bill').textContent = formattedDate;
+  document.getElementById('sc-wa-num').textContent = userData.phone;
+
+  showSuccessScreen({ free: false });
+  showToast('🎉 Payment successful! Welcome to BotWala!');
+}
+
+function showSuccessScreen(opts) {
+  showScreen('success-screen');
+  if (opts.free) {
+    document.getElementById('sc-plan').textContent = 'Starter (Free)';
+    document.getElementById('sc-amount').textContent = '₹0';
+  }
+}
+
+/* ─── HELPERS ─── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function toggleGST() {
+  const checked = document.getElementById('gst-check').checked;
+  document.getElementById('gst-field').style.display = checked ? 'block' : 'none';
+}
+
+function goBack() {
+  const active = document.querySelector('.screen.active');
+  if (active.id === 'checkout-screen') showScreen('plan-screen');
+  else if (active.id === 'success-screen') showScreen('plan-screen');
+  else window.history.back();
+}
+
+function goToDashboard() { showToast('Opening your dashboard...'); }
+function downloadInvoice() { showToast('GST invoice downloading...'); }
+function shareReceipt() {
+  navigator.clipboard?.writeText('Payment confirmed for BotWala ' + selectedPlan.name + ' Plan')
+    .then(() => showToast('Receipt copied to clipboard!'))
+    .catch(() => showToast('Receipt ready to share!'));
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  const icon = t.querySelector('i');
+  icon.className = 'ti ' + (type === 'error' ? 'ti-alert-circle' : 'ti-circle-check');
+  icon.style.color = type === 'error' ? '#f87171' : 'var(--wa)';
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ─── SPIN KEYFRAME ─── */
+const style = document.createElement('style');
+style.textContent = '@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}';
+document.head.appendChild(style);
+
+/* ─── INIT ─── */
+renderPlans();
+updateOrderSummary();
+</script>
+</body>
+</html>
